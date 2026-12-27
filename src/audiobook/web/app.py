@@ -125,6 +125,17 @@ def make_handlers(ws: Workspace):
             "transcribe": transcribe, "clone": clone}
 
 
+class NoCacheStatic(StaticFiles):
+    """Page files with `Cache-Control: no-cache`: without it the browser reused a stale
+    projects.js after an update (heuristic caching, no request made), so a new button never
+    showed up. no-cache still revalidates by ETag: an unchanged file is a 304."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(ws: Workspace, queue: JobQueue | None = None, start_workers: bool = True
                ) -> FastAPI:
     if queue is None:
@@ -445,5 +456,5 @@ def create_app(ws: Workspace, queue: JobQueue | None = None, start_workers: bool
                             content_disposition_type="attachment" if download else "inline")
 
     # the browser UI: plain files, no build step (static/js, vendored Preact + htm)
-    app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
+    app.mount("/", NoCacheStatic(directory=STATIC, html=True), name="static")
     return app

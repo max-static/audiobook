@@ -47,6 +47,13 @@ def new_project(api, title="Тест: озвучка"):
     return r.json()
 
 
+def test_page_files_are_revalidated(api):
+    # a cached projects.js once hid a new button after an update
+    for path in ("/", "/js/projects.js"):
+        r = api.get(path)
+        assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+
+
 def test_voices_and_projects(api):
     voices = api.get("/api/voices", params={"lang": "ru"}).json()
     assert {"ru-narrator", "silero-eugene"} <= {v["name"] for v in voices}
