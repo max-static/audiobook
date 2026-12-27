@@ -10,6 +10,21 @@ import { guessLang, Icon, PlayButton, showError, Spinner } from "./ui.js";
 const STAGES = ["prep", "render", "check", "assemble"];
 const WEIGHT = { prep: 0.1, render: 0.6, check: 0.25, assemble: 0.05 };
 
+// One sentence per line, for a voice-over where each line is read (and re-read) on its own.
+// Breaks after . ! ? … (and closing quotes/brackets) only when the next word starts with a
+// capital, a digit, an opening quote or a dash, so «т. е.», «и т. д. и» stay put; a single
+// capital before the dot is an initial (А. С. Пушкин), not a sentence end. Existing line
+// breaks, blank lines and «#» comment lines are left as they are.
+const SENTENCE_END = /(\p{L}*)([.!?…]+["»”')\]]*)[ \t]+(?=["«„“(—–-]?\s*[\p{Lu}\d])/gu;
+
+export function splitSentences(text) {
+  return text.split("\n").map((line) => {
+    if (line.trim().startsWith("#")) return line;
+    return line.replace(SENTENCE_END, (all, word, end) =>
+      /^\p{Lu}$/u.test(word) && end.startsWith(".") ? all : `${word}${end}\n`);
+  }).join("\n");
+}
+
 // Where a build job is: the stage it reports, with "assemble" once the last check is done.
 export function stageOf(job) {
   if (job.status === "queued") return null;
@@ -202,10 +217,15 @@ function NewProject({ onCreated }) {
           onInput=${(e) => setText(e.target.value)} placeholder=${t("new.text_hint")}></textarea>`}
       <div class="row spread">
         <span class="small muted">${kind === "voiceover" ? t("new.lines_hint") : t("new.book_hint")}</span>
-        <button class="btn" onClick=${() => fileInput.current.click()}>${Icon.upload}
-          ${kind === "voiceover" ? t("new.upload_txt") : t("new.upload_book")}</button>
-        <input ref=${fileInput} type="file" hidden onChange=${pickFile}
-          accept=${kind === "voiceover" ? ".txt" : ".docx,.md,.txt"} />
+        <div class="row" style="gap:8px">
+          ${kind === "voiceover" && !file ? html`<button class="btn" title=${t("new.split_hint")}
+            disabled=${splitSentences(text) === text} onClick=${() => setText(splitSentences(text))}>
+            ${t("new.split")}</button>` : null}
+          <button class="btn" onClick=${() => fileInput.current.click()}>${Icon.upload}
+            ${kind === "voiceover" ? t("new.upload_txt") : t("new.upload_book")}</button>
+          <input ref=${fileInput} type="file" hidden onChange=${pickFile}
+            accept=${kind === "voiceover" ? ".txt" : ".docx,.md,.txt"} />
+        </div>
       </div>
     </div>
     <div class="stack" style="gap:10px">

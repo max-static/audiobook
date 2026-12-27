@@ -85,6 +85,8 @@
     "file_remove": "Remove file",
     "lines_hint": "Each line is read on its own. A blank line makes a longer pause.",
     "book_hint": "Chapters come from the document's headings.",
+    "split": "One sentence per line",
+    "split_hint": "Split the text so each sentence is on its own line",
     "upload_txt": "Upload a file (.txt)",
     "upload_book": "Upload a file (.docx, .txt, .md)",
     "voice": "Voice",

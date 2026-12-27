@@ -75,6 +75,12 @@ pauses:
   tail: 1.0                      # and at the end
 ```
 
+In the app, **One sentence per line** (under the text box of a new voice-over) breaks a pasted
+text after each . ! ? … that is followed by a capital, a digit, a quote or a dash: each sentence
+becomes its own line, to re-read and fix separately, with the `line` pause between them instead
+of `sentence`. Abbreviations like «т. е.» and initials (А. С.) are left alone; English "Mr."
+is not, so check the result.
+
 Every line is read on its own. The model doesn't see the next line, so a sentence broken
 across two lines is read with a slight pause where the break is. That's how the line break is
 meant to sound.
