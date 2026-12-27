@@ -1,0 +1,68 @@
+# Engine profiles for `audiobook build`. Paths are relative to this file.
+#
+# A profile = engine (qwen3 | silero) + default voice + how text reaches it:
+#   stress / marks   see src/audiobook/textprep.py ('+' from prep -> caps for Qwen3, '+' for Silero)
+#   chunk_chars      chars per TTS call, whole sentences; 0 = one sentence per call
+# Changing anything in a profile (or the voice wav) re-renders only that engine's chunks:
+# the chunk cache is keyed on profile + voice + text.
+
+whisper_model: mlx-community/whisper-large-v3-turbo-asr-fp16
+
+qa:
+  max_cer: 0.10   # per chunk, numbers excluded (Whisper writes them as digits)
+  rerolls: 2      # extra seeds tried for a bad chunk; seedless engines (Silero) can't re-roll
+
+pauses:           # audiobook, seconds
+  sentence: 0.25  # between chunks of one paragraph
+  paragraph: 0.7
+  title: 1.2      # after the chapter title
+  chapter_lead: 0.5
+  chapter_tail: 1.5
+
+voiceover:        # `kind: voiceover` projects; project.yaml can override any key (docs/projects.md)
+  pauses:         # seconds
+    sentence: 0.25            # between sentences on one line
+    line: 0.4                 # a single line break
+    blank_lines: [0.7, 1.5, 3.0]   # after 1, 2, 3+ blank lines
+    lead: 0.5                 # silence at the start of the track
+    tail: 1.0                 # and at the end
+  output:         # the delivered <name>.<engine>.wav (src/audiobook/export.py explains why)
+    sample_rate: 48000        # video standard
+    bit_depth: 24             # 16 or 24
+    loudness: -18             # LUFS integrated, one plain gain (no limiter); master to -14 in the editor
+    true_peak: -1.5           # dBTP ceiling
+
+# Voice library (voices/<name>/voice.yaml), relative to this file. Each profile has a default
+# `voice`; a project can pick another one of the same engine and language (project.yaml).
+voices: ../voices
+
+engines:
+  qwen3-ru:
+    lang: ru
+    engine: qwen3
+    voice: ru-narrator
+    model: mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16                # clones the voice's ref.wav
+    design_model: mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16  # makes designed voices
+    seed: 42          # of the clone call; QA re-rolls use other seeds (the voice keeps its own)
+    stress: yo
+    marks: caps
+    chunk_chars: 300
+
+  silero-ru:
+    lang: ru
+    engine: silero
+    voice: silero-eugene
+    params: {model_id: v5_5_ru, sample_rate: 48000}
+    stress: none      # Silero restores ё itself (put_yo)
+    marks: plus
+    chunk_chars: 0
+
+  qwen3-en:
+    lang: en
+    engine: qwen3
+    voice: en-narrator
+    model: mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16
+    design_model: mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16
+    seed: 42
+    marks: strip
+    chunk_chars: 300

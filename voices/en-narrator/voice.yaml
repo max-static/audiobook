@@ -1,0 +1,11 @@
+engine: qwen3
+lang: en
+title: Narrator (English)
+description: Calm, warm adult male narrator, low-to-mid pitch. The English default.
+ref_text: Good evening. Tonight I will read you a few pages from a new book. Make yourself comfortable,
+  pour a cup of tea, and let's begin.
+design:
+  instruct: A calm, warm adult male narrator reading an audiobook in English. Medium pace, clear diction,
+    low-to-mid pitch, no background noise.
+  seed: 42
+  language: English

@@ -1,0 +1,11 @@
+engine: qwen3
+lang: ru
+title: Рассказчик
+description: Calm, warm adult male narrator, low-to-mid pitch. The audiobook default.
+ref_text: Добрый вечер. Сегодня я прочитаю вам несколько страниц из новой книги. Устраивайтесь поудобнее,
+  налейте себе чаю, и давайте начнём.
+design:
+  instruct: A calm, warm adult male narrator reading an audiobook in Russian. Native Russian speaker,
+    medium pace, clear diction, low-to-mid pitch, no background noise.
+  seed: 42
+  language: Russian

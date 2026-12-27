@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audiobook"
+version = "0.1.0"
+description = "Local audiobooks and voice-overs from text on Apple Silicon (MLX), Russian first."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "mlx-audio",
+    "numpy",
+    "soundfile",
+    "click",
+    "pyyaml",
+    # Russian stress + ё restoration (RUAccent-based). Alpha release, hence the explicit pre-release pin.
+    "stressonnx>=0.0.3a2",
+    # Russian sentence splitting that knows abbreviations (ул., т. д., XIX в.).
+    "razdel",
+    # Prep LLM in-process (Qwen3.5-9B); 0.32 is the first tested with the qwen3_5 architecture
+    "mlx-lm>=0.32.2",
+    # optional prep backend: any OpenAI-compatible local server (LM Studio, Ollama)
+    "openai",
+    "python-docx>=1.2.0",
+    # the local web UI (audiobook serve): JSON API on 127.0.0.1; uploads need python-multipart
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+]
+
+[project.optional-dependencies]
+# Silero v5: Russian specialist with built-in auto-stress / homographs (PyTorch, runs on CPU).
+silero = ["silero", "torch"]
+
+[project.scripts]
+audiobook-prep = "audiobook.cli:prep_main"
+audiobook-homographs = "audiobook.homograph_tools:main"
+audiobook = "audiobook.cli:cli"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",  # fastapi TestClient
+    "ruff",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+audiobook = ["data/*.yaml", "web/static/**/*"]
+
+[tool.ruff]
+line-length = 100

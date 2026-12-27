@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.idea/
+.DS_Store
+# generated audio
+out/
+# book projects: the user's texts + everything generated from them
+projects/
+# voice library: voice.yaml is committed, audio is not (cloned ref.wav: keep your own backup)
+voices/**/*.wav
+voices/**/*.html
+voices/*/candidates/
+voices/.design/
+voices/.trash/
+voices/.recordings/
+# a cloned voice's original recording: someone's real voice, stays off git
+voices/*/source.*
+voices/.*-candidates/
+.cache/
+*.egg-info/
+# Silero downloads its model index into the working directory on every run
+latest_silero_models.yml

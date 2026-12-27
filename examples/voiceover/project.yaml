@@ -1,0 +1,17 @@
+# A voice-over project: one WAV track for Premiere / Final Cut. See docs/projects.md.
+kind: voiceover
+
+# Engine profile from config/engines.yaml: qwen3-ru or silero-ru. Leave it out to render
+# every engine for the language (one track each), e.g. to compare.
+engine: qwen3-ru
+
+# Voice from the library (uv run audiobook voices list). Leave it out for the engine's
+# default (qwen3-ru: ru-narrator, silero-ru: silero-eugene). Must match the engine.
+voice: ru-narrator
+
+# Optional: override any pause or output setting from config/engines.yaml `voiceover`.
+# pauses:
+#   line: 0.3                     # a single line break
+#   blank_lines: [0.8, 2.0, 4.0]  # after 1, 2, 3+ blank lines
+# output:
+#   loudness: -18

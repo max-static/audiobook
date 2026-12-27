@@ -1,0 +1,9 @@
+# An audiobook project (also the default when there is no project.yaml). See docs/projects.md.
+# Put the text next to this file as source.docx, source.md or source.txt.
+kind: audiobook
+
+# engine: silero-ru          # default: every engine for the language, one M4B each
+# voice: silero-baya         # default: each engine's default voice
+title: Старый дом            # default: the document's title, else the project folder name
+author: Автор
+# cover: cover.jpg           # relative to this folder
